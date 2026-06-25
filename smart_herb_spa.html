@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART HERB AR ESCAPE QUEST - Ultimate Interactive Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Loading Three.js for interactive 3D simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Prompt', sans-serif; 
+            background-image: url('https://img2.pic.in.th/036e8561-2412-4387-8ec1-f2b0cf47c0ba5c755fb61903165b.png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .dark-glass {
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 320px; 
+        }
+        .mode-active {
+            background-color: #047857 !important;
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(4, 120, 87, 0.4);
+        }
+        .pulse-emerald { animation: pulse-emerald 2.5s infinite; }
+        @keyframes pulse-emerald {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .ar-hotspot {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        /* Custom scrollbar for databases */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.4);
+            border-radius: 4px;
+        }
+
+        @media print {
+            body {
+                background: none !important;
+                background-color: #ffffff !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #keycard-container, #keycard-container * {
+                visibility: visible;
+            }
+            #keycard-container {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 100%;
+                max-width: 600px;
+                border: none !important;
+                box-shadow: none !important;
+                background: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-16">
+
+<div class="container mx-auto px-4 py-6 max-w-6xl">
+    <!-- Header Card -->
+    <header class="text-center mb-8 glass-panel p-8 rounded-[32px] shadow-2xl border border-white/60 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-32 h-32 bg-emerald-400/10 rounded-full blur-2xl -translate-x-12 -translate-y-12"></div>
+        <div class="absolute bottom-0 right-0 w-48 h-48 bg-teal-400/10 rounded-full blur-3xl translate-x-12 translate-y-12"></div>
+        
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-4 py-1.5 rounded-full uppercase tracking-widest mb-3 inline-block shadow-sm">
+            🏆 Hybrid Gamification Edition
+        </span>
+        <h1 class="text-4xl md:text-5xl font-black mb-2 bg-gradient-to-r from-emerald-800 to-teal-600 bg-clip-text text-transparent">
+            SMART HERB AR ESCAPE QUEST
+        </h1>
+        <p class="text-lg text-emerald-700 font-semibold max-w-2xl mx-auto">
+            สวมบทผู้พิทักษ์สวนสมุนไพร ปลดล็อกโลกแห่งความจริงและโลกเสมือน 3 มิติ เพื่อกู้คืนความรู้ของอาณาจักรสมุนไพร
+        </p>
+        
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button onclick="scrollToSection('manual')" class="bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 px-6 py-2.5 rounded-full font-bold transition-all transform active:scale-95">
+                📖 คู่มือเริ่มภารกิจ
+            </button>
+            <button onclick="scrollToSection('game-area')" class="bg-emerald-600 text-white px-8 py-2.5 rounded-full font-extrabold shadow-lg hover:bg-emerald-700 transition-all transform active:scale-95 pulse-emerald flex items-center gap-2">
+                🎮 เริ่มทำภารกิจประจำกลุ่ม
+            </button>
+            <button onclick="scrollToSection('leaderboard-section')" class="bg-teal-600 text-white px-6 py-2.5 rounded-full font-bold hover:bg-teal-700 shadow-md transition-all transform active:scale-95 flex items-center gap-1">
+                📊 ระบบเกรด & STAD Leaderboard
+            </button>
+        </div>
+    </header>
+
+    <section id="manual" class="mb-10">
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-white/50">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="text-3xl">📖</span>
+                <div>
+                    <h2 class="text-2xl font-black text-emerald-950">วิธีการเล่นพฤกษศาสตร์แบบผสมผสาน (Hybrid Guide)</h2>
+                    <p class="text-sm text-slate-500">ขั้นตอนการร่วมมือกันด้วยหลัก STAD เพื่อพิชิตกุญแจทองคำและถอดรหัสลับ</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white/70 p-5 rounded-2xl border-t-4 border-amber-400 shadow-sm hover:shadow-md transition-all">
+                    <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-lg text-xs">ขั้นตอนที่ 1</span>
+                    <h3 class="font-bold text-slate-900 mt-2 text-lg">🌱 1 กลุ่ม = 1 สมุนไพร</h3>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                        รวมกลุ่ม 3-4 คน เดินไปที่โต๊ะกลาง สังเกตดมกลิ่นของจริง และเลือกหยิบกระถางสมุนไพรมาประจำที่กลุ่มเป็นตัวแทนภารกิจ
+                    </p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-white/70 p-5 rounded-2xl border-t-4 border-blue-400 shadow-sm hover:shadow-md transition-all">
+                    <span class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-lg text-xs">ขั้นตอนที่ 2</span>
+                    <h3 class="font-bold text-slate-900 mt-2 text-lg">🤲 สัมผัสจริง (Touch-Hand)</h3>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                        ใช้ประสาทสัมผัสในการสังเกตโครงสร้างพืชจริง และตอบคำถามฐานอัตลักษณ์เพื่อรับกุญแจจากข้อมูลสภาพแวดล้อมจริง
+                    </p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-white/70 p-5 rounded-2xl border-t-4 border-emerald-500 shadow-sm hover:shadow-md transition-all">
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-lg text-xs">ขั้นตอนที่ 3</span>
+                    <h3 class="font-bold text-slate-900 mt-2 text-lg">📱 สแกนกล้องเสมือน (AR)</h3>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                        เปิดระบบ AR Simulator หมุนพืช 3 มิติ ค้นหาและคลิก <b>"จุดสำรวจเร้นลับ (Hidden Hotspot)"</b> เพื่อไขความรู้สูตรลับทางพฤกษเคมี
+                    </p>
+                </div>
+                <!-- Step 4 -->
+                <div class="bg-white/70 p-5 rounded-2xl border-t-4 border-purple-500 shadow-sm hover:shadow-md transition-all">
+                    <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-lg text-xs">ขั้นตอนที่ 4</span>
+                    <h3 class="font-bold text-slate-900 mt-2 text-lg">🔑 ปลดรหัสห้องลับ</h3>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                        เมื่อตอบคำถามครบ 5 ฐานและสะสมครบ 5 กุญแจ ปลดล็อกรหัสทองคำ H-E-R-B และนำเสนอความเชี่ยวชาญแบบกลุ่มเพื่อคว้าอันดับ STAD
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game-area" class="mb-10">
+        <div class="glass-panel rounded-[36px] p-8 shadow-2xl border border-white/70">
+            
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4 border-b border-emerald-100 pb-6">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-emerald-950 flex items-center gap-2">
+                        🌿 ศูนย์จัดการภารกิจผู้พิทักษ์
+                    </h2>
+                    <p class="text-slate-500 text-sm mt-1">คลิกเลือกสมุนไพรที่กลุ่มของท่านเลือกจากโต๊ะวิเคราะห์เพื่อเริ่มต้นภารกิจกู้คืนความรู้</p>
+                </div>
+                
+                <!-- Dual-Mode Selector -->
+                <div id="mode-selector" class="hidden bg-slate-100 p-1.5 rounded-2xl flex gap-1.5 border border-slate-200 shadow-inner">
+                    <button id="btn-touch" onclick="switchMode('touch')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold transition-all mode-active flex items-center gap-2">
+                        🤲 Touch-Hand
+                    </button>
+                    <button id="btn-ar" onclick="switchMode('ar')" class="px-5 py-2.5 rounded-xl text-sm font-extrabold transition-all bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50">
+                        📱 AR Scan (3D)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Herb Grid Selector -->
+            <div id="herb-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-10">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <!-- Interactive Mission Playground -->
+            <div id="mission-panel" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <div class="lg:col-span-8 space-y-6">
+                        
+                        <!-- Mini Header Info -->
+                        <div class="bg-gradient-to-r from-emerald-800 to-teal-900 rounded-[28px] p-8 text-white shadow-xl relative overflow-hidden">
+                            <div class="relative z-10">
+                                <span class="bg-white/20 text-emerald-100 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    พืชสมุนไพรประจำกลุ่ม
+                                </span>
+                                <h3 id="display-herb-name" class="text-4xl font-black mt-2 mb-3">---</h3>
+                                <div class="flex items-center gap-4 flex-wrap">
+                                    <div id="key-slots" class="flex gap-1.5 bg-white/10 px-3 py-2 rounded-xl">
+                                        <!-- Real-time Key icons -->
+                                    </div>
+                                    <div class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-4 py-2 rounded-xl text-xs font-black shadow-inner">
+                                        ✨ คะแนนภารกิจเรียบลื่น: <span id="live-total-score" class="text-white text-sm bg-amber-600 px-2.5 py-0.5 rounded-lg shadow ml-1">0</span> / 50 คะแนน
+                                    </div>
+                                    <span class="text-emerald-200 text-xs font-semibold bg-emerald-950/40 px-3 py-1.5 rounded-xl">
+                                        🛡️ ต้องตอบถูกกู้ความรู้ให้ถูกต้องถึงจะได้รับกุญแจ และระวังคะแนนลดหากตอบมั่ว!
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="absolute -right-6 -bottom-10 text-[150px] opacity-10 pointer-events-none select-none" id="bg-emoji">🌿</div>
+                        </div>
+
+                        <!-- AR Viewer Module -->
+                        <div id="ar-viewer-container" class="hidden bg-slate-900 rounded-[28px] p-6 text-white relative shadow-2xl border-4 border-emerald-500/20">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="flex items-center gap-1.5 text-xs text-emerald-400 font-extrabold uppercase tracking-widest">
+                                    <span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                                    AR 3D Interactive Viewer
+                                </span>
+                                <span class="text-[10px] text-rose-400 bg-rose-950/40 border border-rose-900/30 px-2.5 py-1 rounded-lg">
+                                    ⚠️ หากกดจิ้มมั่วบนกล้องแล้วไม่พบจุดสีทอง คะแนนสะสมจะลดลงด่านละ 1 คะแนน!
+                                </span>
+                            </div>
+                            
+                            <!-- 3D Canvas Rendering Target -->
+                            <div id="three-canvas-target" class="w-full h-64 bg-slate-950 rounded-2xl relative overflow-hidden flex items-center justify-center cursor-move">
+                                <!-- Instructions inside the 3D target -->
+                            </div>
+
+                            <!-- Hotspot Interactive Details Card -->
+                            <div id="hotspot-reveal-box" class="mt-4 bg-emerald-950/80 border border-emerald-500/30 p-4 rounded-xl text-xs hidden">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="text-lg">🔍</span>
+                                    <h5 class="font-extrabold text-emerald-300 uppercase tracking-wider">บันทึกพฤกษศาสตร์ลับ (พบลายแทงสมุนไพรแล้ว)</h5>
+                                </div>
+                                <p id="hotspot-text" class="text-slate-200 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Base 1 -->
+                            <div id="base-1" onclick="triggerBaseAction(1)" class="bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                        <span class="bg-slate-200 text-slate-800 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                                        ฐานที่ 1: HERB IDENTITY
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="score-badge-1" class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">10 คะแนน</span>
+                                        <span id="lock-1" class="text-lg">🔒</span>
+                                    </div>
+                                </div>
+                                <p id="text-1" class="text-xs text-slate-500 italic">ต้องการข้อมูลจากการสัมผัสและพิจารณาสมุนไพรจริง...</p>
+                            </div>
+
+                            <!-- Base 2 -->
+                            <div id="base-2" onclick="triggerBaseAction(2)" class="bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                        <span class="bg-slate-200 text-slate-800 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                                        ฐานที่ 2: HERB PART
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="score-badge-2" class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">10 คะแนน</span>
+                                        <span id="lock-2" class="text-lg">🔒</span>
+                                    </div>
+                                </div>
+                                <p id="text-2" class="text-xs text-slate-500 italic">สืบค้นส่วนสำคัญที่ใช้ในการรักษาโรค...</p>
+                            </div>
+
+                            <!-- Base 3 -->
+                            <div id="base-3" onclick="triggerBaseAction(3)" class="bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                        <span class="bg-slate-200 text-slate-800 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                                        ฐานที่ 3: HERB POWER (สรรพคุณ)
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="score-badge-3" class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">10 คะแนน</span>
+                                        <span id="lock-3" class="text-lg">🔒</span>
+                                    </div>
+                                </div>
+                                <p id="text-3" class="text-xs text-slate-500 italic">ต้องสแกน AR ค้นหาจุดสำรวจเร้นลับก่อนเพื่อทราบประโยชน์ทางยา...</p>
+                            </div>
+
+                            <!-- Base 4 -->
+                            <div id="base-4" onclick="triggerBaseAction(4)" class="bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                        <span class="bg-slate-200 text-slate-800 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">4</span>
+                                        ฐานที่ 4: HERB DETECTIVE (นักสืบ)
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="score-badge-4" class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">10 คะแนน</span>
+                                        <span id="lock-4" class="text-lg">🔒</span>
+                                    </div>
+                                </div>
+                                <p id="text-4" class="text-xs text-slate-500 italic">ค้นหาสูตรอาหารลับที่มีส่วนผสมของพืชชนิดนี้...</p>
+                            </div>
+                        </div>
+
+                        <!-- Base 5 -->
+                        <div id="base-5" onclick="triggerBaseAction(5)" class="bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
+                                    <span class="bg-slate-200 text-slate-800 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">5</span>
+                                    ฐานที่ 5: HERB IN LIFE (สถานการณ์วิกฤตชีวิต)
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span id="score-badge-5" class="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">10 คะแนน</span>
+                                    <span id="lock-5" class="text-lg">🔒</span>
+                                </div>
+                            </div>
+                            <p id="text-5" class="text-xs text-slate-500 italic">วิเคราะห์การใช้งานในการช่วยเหลือคนในชุมชน...</p>
+                        </div>
+
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-6">
+                        <!-- Code Vault Form -->
+                        <div class="dark-glass text-white rounded-[32px] p-6 shadow-2xl flex flex-col border-t-8 border-emerald-500 relative">
+                            <div class="absolute top-2 right-4 text-emerald-500/20 font-black text-6xl pointer-events-none select-none">VAULT</div>
+                            <h4 class="text-lg font-black mb-4 flex items-center gap-2">🏰 ปลดล็อกรหัสห้องลับพฤกษศาสตร์</h4>
+                            <p class="text-[11px] text-slate-400 mb-5 leading-relaxed">เมื่อสามารถแก้ด่านครบ 5 ฐานเพื่อนำกุญแจมาเปิดกล่องเก็บคำใบ้แล้ว ให้นำข้อมูลทองคำ "H-E-R-B" มารวมกันเพื่อเป็นพลังทำลายล้างคำสาป</p>
+                            
+                            <div class="space-y-4 flex-grow z-10">
+                                <div>
+                                    <label class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">H - Herb Name (ชื่อพืช)</label>
+                                    <div id="h-val" class="text-sm py-2 px-3 bg-slate-900/50 rounded-xl border border-slate-700 min-h-[36px]">---</div>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">E - Essential Part (ส่วนที่เด่น)</label>
+                                    <div id="e-val" class="text-sm py-2 px-3 bg-slate-900/50 rounded-xl border border-slate-700 min-h-[36px]">---</div>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">R - Remedy Power (พลังรักษา)</label>
+                                    <div id="r-val" class="text-xs py-2 px-3 bg-slate-900/50 rounded-xl border border-slate-700 min-h-[36px] max-h-24 overflow-y-auto leading-relaxed">---</div>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest block mb-1">B - Benefit in Life (ใช้ในชีวิตจริง)</label>
+                                    <div id="b-val" class="text-sm py-2 px-3 bg-slate-900/50 rounded-xl border border-slate-700 min-h-[36px]">---</div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="finalUnlock()" class="w-full mt-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold py-3.5 rounded-2xl hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-950/50 transition-all transform active:scale-95 z-10 text-xs">
+                                🔓 ถอดรหัสทำลายล้างคำสาปสมุนไพร
+                            </button>
+                        </div>
+
+                        <!-- Real Keycard Container -->
+                        <div id="keycard-container" class="bg-gradient-to-br from-amber-50 to-orange-100/80 border-2 border-amber-300 rounded-[24px] p-5 text-slate-800 shadow-lg relative overflow-hidden transition-all duration-500 hidden">
+                            <div class="absolute -top-10 -right-10 text-[100px] opacity-10 pointer-events-none">✨</div>
+                            <div class="flex justify-between items-center border-b border-amber-200/60 pb-3 mb-3 no-print">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xl">💳</span>
+                                    <h4 class="text-xs font-black text-amber-900 uppercase tracking-widest">การ์ดทองคำผู้พิทักษ์</h4>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button onclick="window.print()" class="text-[10px] font-bold bg-amber-600 text-white px-2.5 py-1 rounded-lg hover:bg-amber-700 transition-all">พิมพ์ภาพ</button>
+                                    <a id="btn-download-image" href="#" download="gold_keycard.png" class="text-[10px] font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-lg hover:bg-emerald-700 transition-all flex items-center justify-center">เซฟภาพลงเครื่อง</a>
+                                </div>
+                            </div>
+                            
+                            <!-- Real generated Image target -->
+                            <div class="flex justify-center items-center bg-amber-950/5 p-2 rounded-2xl border border-amber-200">
+                                <img id="keycard-real-image" src="" alt="กุญแจทองคำผู้พิทักษ์" class="w-full h-auto rounded-xl shadow-md border border-amber-300" />
+                            </div>
+                            
+                            <div class="mt-3 text-center no-print">
+                                <p class="text-[10px] text-amber-800 font-medium">💡 สำหรับมือถือ/แท็บเล็ต: สมาชิกในกลุ่มสามารถ <b>"กดค้างที่รูปการ์ดทองคำด้านบน"</b> เพื่อเลือกบันทึกรูปภาพโดยตรงลงในอัลบั้มได้ทันที!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="leaderboard-section" class="mb-10">
+        <div class="glass-panel rounded-3xl p-8 shadow-xl border border-white/50">
+            <div class="text-center mb-8">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-teal-700 bg-teal-50 px-4 py-1.5 rounded-full inline-block mb-2">
+                    STAD Group Evaluation System
+                </span>
+                <h2 class="text-3xl font-black text-slate-900">เกณฑ์การประเมินและการจัดอันดับผู้พิทักษ์</h2>
+                <p class="text-sm text-slate-500 mt-1 max-w-xl mx-auto">คะแนนกลุ่มพัฒนาขึ้นด้วยความช่วยเหลือของสมาชิก เพื่อสร้างทักษะศตวรรษที่ 21</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- STAD Leaderboard & Point Editor -->
+                <div class="lg:col-span-7 bg-white/80 p-6 rounded-2xl border border-slate-100 shadow-sm space-y-6">
+                    <div class="flex justify-between items-center flex-wrap gap-2">
+                        <h3 class="font-bold text-lg text-slate-900">🏆 บอร์ดสรุปคะแนนกลุ่ม (Leaderboard)</h3>
+                        <button onclick="openGroupModal()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:bg-emerald-700">
+                            + เพิ่ม/แก้ไขคะแนนกลุ่ม
+                        </button>
+                    </div>
+
+                    <!-- Group Table -->
+                    <div class="overflow-x-auto rounded-xl">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 uppercase font-black text-[10px]">
+                                    <th class="p-3">อันดับ</th>
+                                    <th class="p-3">ชื่อกลุ่มสมุนไพร</th>
+                                    <th class="p-3 text-center">ด่าน 1-5 (50)</th>
+                                    <th class="p-3 text-center">ถอดรหัส (20)</th>
+                                    <th class="p-3 text-center">พรีเซนต์ (20)</th>
+                                    <th class="p-3 text-center">ทีมเวิร์ก (20)</th>
+                                    <th class="p-3 text-center font-bold text-emerald-800">รวม (110)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Dynamically filled via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col justify-between h-full space-y-6">
+                    <div class="bg-white/80 p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center">
+                        <h4 class="font-bold text-sm text-slate-800 mb-4 text-center">
+                            สถิติคะแนนกลุ่ม: <span id="chart-group-name" class="text-emerald-700">กรุณาเลือกกลุ่มด้านซ้าย</span>
+                        </h4>
+                        <div class="chart-container">
+                            <canvas id="scoreChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-950 text-teal-100 p-5 rounded-2xl border border-teal-800">
+                        <h4 class="font-bold text-xs uppercase tracking-widest text-teal-400 mb-2">🎁 ของรางวัลแนะนำสำหรับคุณครู</h4>
+                        <p class="text-[11px] leading-relaxed">
+                            ตามคำแนะนำเพื่อกระตุ้นความสำเร็จของเด็กๆ คุณครูสามารถใช้ <b>"พวงกุญแจทองคำสมุนไพร"</b> มอบเป็นรางวัลความสำเร็จเมื่อเด็กๆ ทำภารกิจสำเร็จ และแจกสติกเกอร์เกียรติคุณตามระดับ STAD Achievement Levels!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Group Leaderboard Scoring Modal -->
+<div id="group-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-extrabold text-lg text-slate-800" id="modal-title">จัดการคะแนนทีม</h3>
+            <button onclick="closeGroupModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+        </div>
+        
+        <form id="group-score-form" onsubmit="saveGroupScore(event)" class="space-y-3 text-xs">
+            <input type="hidden" id="edit-group-id" value="">
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">ชื่อกลุ่มสมุนไพร</label>
+                <select id="score-group-name" class="w-full p-2.5 bg-slate-50 border rounded-xl font-bold">
+                    <!-- Options injected based on herbs -->
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">ด่าน 1-5 (เต็ม 50)</label>
+                    <input type="number" id="score-bases" min="0" max="50" class="w-full p-2.5 bg-slate-50 border rounded-xl" required>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">ถอดรหัสรหัสลับ (เต็ม 20)</label>
+                    <input type="number" id="score-vault" min="0" max="20" class="w-full p-2.5 bg-slate-50 border rounded-xl" required>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">การนำเสนอ 3 นาที (เต็ม 20)</label>
+                    <input type="number" id="score-present" min="0" max="20" class="w-full p-2.5 bg-slate-50 border rounded-xl" required>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">ทีมเวิร์ก STAD (เต็ม 20)</label>
+                    <input type="number" id="score-teamwork" min="0" max="20" class="w-full p-2.5 bg-slate-50 border rounded-xl" required>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-all mt-4">
+                💾 บันทึกและวิเคราะห์สถิติทันที
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Interactive Base Quiz Modal -->
+<div id="quiz-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-5 border-4 border-emerald-500/20 transform transition-all scale-95 duration-300">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-black text-xl text-emerald-950 flex items-center gap-2">
+                <span id="quiz-modal-badge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg">ด่านที่ 1</span>
+                <span id="quiz-modal-title" class="text-sm md:text-base">คำถามทดสอบผู้พิทักษ์</span>
+            </h3>
+            <button onclick="closeQuizModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="flex justify-between items-center bg-slate-50 px-4 py-2.5 rounded-2xl border">
+                <span class="text-xs font-extrabold text-slate-500">💰 คะแนนปัจจุบันของด่านนี้:</span>
+                <span id="quiz-current-potential" class="text-sm font-black text-emerald-700">10 / 10 คะแนน</span>
+            </div>
+            <p id="quiz-question-text" class="font-bold text-slate-800 text-base leading-relaxed">คำถามทดสอบพฤกษศาสตร์...</p>
+            <div id="quiz-options-container" class="grid grid-cols-1 gap-3">
+                <!-- Choice Buttons Injected Dynamically -->
+            </div>
+        </div>
+        
+        <div class="text-right text-[11px] text-rose-500 font-bold">
+            ⚠️ หากเลือกตอบผิด! คะแนนของด่านนี้จะถูกหักครั้งละ 2 คะแนน ทันที (คะแนนต่ำสุด 2 คะแนน)
+        </div>
+    </div>
+</div>
+
+<!-- Custom Premium Toast Notification -->
+<div id="custom-toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 transform translate-y-0 max-w-sm">
+    <span id="toast-icon" class="text-2xl">🔔</span>
+    <div>
+        <h5 id="toast-title" class="font-black text-sm text-white">แจ้งเตือน</h5>
+        <p id="toast-msg" class="text-xs text-slate-300 mt-1 leading-relaxed">รายละเอียดข้อความ...</p>
+    </div>
+</div>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playTone(freq, type, duration) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {
+            console.log("Audio context requires interaction");
+        }
+    }
+
+    function triggerUnlockSound() {
+        playTone(523.25, 'sine', 0.15); // C5
+        setTimeout(() => playTone(659.25, 'sine', 0.15), 100); // E5
+        setTimeout(() => playTone(783.99, 'sine', 0.3), 200); // G5
+    }
+
+    function triggerSuccessSound() {
+        playTone(523.25, 'triangle', 0.2); // C5
+        setTimeout(() => playTone(659.25, 'triangle', 0.2), 150); // E5
+        setTimeout(() => playTone(783.99, 'triangle', 0.2), 300); // G5
+        setTimeout(() => playTone(1046.50, 'triangle', 0.5), 450); // C6
+    }
+
+    function triggerErrorSound() {
+        playTone(220, 'sawtooth', 0.3); // A3
+    }
+
+    function showNotification(title, message, type='success') {
+        const toast = document.getElementById('custom-toast');
+        const tTitle = document.getElementById('toast-title');
+        const tMsg = document.getElementById('toast-msg');
+        const tIcon = document.getElementById('toast-icon');
+        
+        tTitle.innerText = title;
+        tMsg.innerText = message;
+        
+        if (type === 'success') {
+            toast.className = "fixed bottom-5 right-5 bg-emerald-900 border-l-8 border-emerald-500 text-white p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 transform translate-y-0 opacity-100 max-w-sm";
+            tIcon.innerText = "✅";
+        } else if (type === 'error') {
+            toast.className = "fixed bottom-5 right-5 bg-rose-950 border-l-8 border-rose-500 text-white p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 transform translate-y-0 opacity-100 max-w-sm";
+            tIcon.innerText = "❌";
+        } else {
+            toast.className = "fixed bottom-5 right-5 bg-amber-900 border-l-8 border-amber-500 text-white p-4 rounded-2xl shadow-2xl z-50 flex items-start gap-3 transition-all duration-300 transform translate-y-0 opacity-100 max-w-sm";
+            tIcon.innerText = "⚠️";
+        }
+        
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+            toast.classList.add('opacity-0');
+            toast.classList.add('translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 300);
+        }, 4000);
+    }
+
+    const herbDatabase = [
+        { id: 1, name: "ตะไคร้", emoji: "🌿", 
+          touch: "ใบยาวเรียวแหลมคม ขอบใบสากระคายมือ มีกลิ่นหอมน้ำมันฉุนชัดเจนเมื่อขยี้", 
+          ar: "สรรพคุณ: ขับลม ขับปัสสาวะ บรรเทาอาการท้องอืดท้องเฟ้อ ลดไข้", 
+          part: "ต้นและเหง้าใต้ดิน", food: "แกงต้มยำ, น้ำพริกตะไคร้, ยำสมุนไพร", life: "ใช้แก้ท้องอืดจุกเสียดและทำน้ำตะไคร้ไล่ยุง",
+          hotspot: "ส่องพบ 'น้ำมันหอมระเหย Citral' ปลายเหง้า มีฤทธิ์ขับลมและช่วยกระตุ้นการย่อยอาหาร!",
+          color: 0x2e7d32,
+          questions: {
+              base1: {
+                  q: "จากการสังเกตและสัมผัสตะไคร้ของจริงที่วางอยู่บนโต๊ะ ใบของตะไคร้มีลักษณะทางกายภาพอย่างไร?",
+                  options: ["ใบเรียวกลม ผิวเรียบลื่นไม่มีกลิ่นเด่นชัด", "ใบยาวเรียวแหลม ขอบใบสากระคายมือ มีกลิ่นหอมฉุน", "ใบหนาอวบน้ำ ขอบเรียบ มีกลิ่นหวานละมุน", "ใบหยักเว้าเป็นซีกคู่ ผิวเปลือกขรุขระ"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของต้นตะไคร้ที่เป็นองค์ประกอบหลักในการนำมาใช้ปรุงรสทำต้มยำและสกัดน้ำมันขับลม?",
+                  options: ["ดอกและเมล็ดแก่", "รากฝอยลึกที่สุด", "ต้นและเหง้าใต้ดิน (ลำต้นเทียม)", "ใบแก่ตากแห้งอย่างเดียว"],
+                  ans: 2
+              },
+              base4: {
+                  q: "เมนูอาหารขึ้นชื่อของไทยในข้อใดที่จำเป็นต้องใช้ 'ตะไคร้' เป็นส่วนผสมสำคัญเพื่อดับคาว?",
+                  options: ["ผัดกะเพราป่าไข่ดาว", "ต้มยำกุ้งน้ำข้น / แกงต้มยำ", "ข้าวเหนียวมะม่วงอกร่อง", "บัวลอยน้ำขิงถ้วยร้อน"],
+                  ans: 1
+              },
+              base5: {
+                  q: "หากคนในหมู่บ้านมีอาการท้องอืด แน่นท้อง ท้องเฟ้อ มีแก๊สในกระเพาะมาก สมุนไพรตะไคร้ช่วยได้อย่างไร?",
+                  options: ["นำเปลือกผลมาฝนสมานรอยแผลเป็น", "นำส่วนต้นและเหง้ามาทุบต้มดื่มน้ำอุ่นเพื่อขับลมในลำไส้", "นำวุ้นใสในใบมาทาเคลือบบริเวณท้อง", "เด็ดใบอ่อนมาประคบศีรษะแก้อาเจียน"],
+                  ans: 1
+              }
+          }
+        },
+        { id: 2, name: "ขิง", emoji: "🍠", 
+          touch: "เหง้าข้อปล้องชัดเจน มีตารอบหน่อ เนื้อในสีเหลืองอ่อนสว่าง มีกลิ่นอโรมาเผ็ดร้อน", 
+          ar: "สรรพคุณ: บรรเทาอาการคลื่นไส้ เมารถ เมาเรือ ขับลมในกระเพาะ", 
+          part: "เหง้าใต้ดิน", food: "ไก่ผัดขิง, น้ำขิงอุ่น, บัวลอยน้ำขิง", life: "ต้มดื่มแก้อาการเมารถและบรรเทาหวัดช่วงอากาศชื้น",
+          hotspot: "ค้นพบ 'สารประกอบ Gingerol' ปริมาณสูงที่ส่วนยอดอ่อนของเหง้า ช่วยต้านอาการอักเสบและคลื่นไส้!",
+          color: 0xe6a23c,
+          questions: {
+              base1: {
+                  q: "จุดเด่นที่ทำให้เราสามารถระบุว่าพืชชนิดนี้คือ 'ขิง' จากการมองและการสัมผัสเหง้าคือข้อใด?",
+                  options: ["ผิวเป็นตุ่มสากสีแดง มีน้ำยางหนืดสีส้ม", "เหง้ามีข้อปล้องชัดเจน มีตารอบหน่อ เนื้อสีเหลืองอ่อน มีกลิ่นเผ็ดร้อน", "ผิวสัมผัสเรียบเนียน คล้ายผลแอปเปิ้ล ไม่มีกลิ่น", "ลำต้นเป็นเถาหนามยาว ดอกสีขาวกลิ่นเหม็นไหม้"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนประกอบสำคัญส่วนใดของขิงที่กักเก็บน้ำมันหอมระเหยและสารเผ็ดร้อนในการรักษาโรคคัดจมูกและขับลม?",
+                  options: ["เกสรตัวเมีย", "ใบอ่อนเดี่ยว", "เหง้าใต้ดิน (ลำต้นใต้ดิน)", "รากฝอยขนาดเล็ก"],
+                  ans: 2
+              },
+              base4: {
+                  q: "หากเพื่อนๆ ได้รับโจทย์ทำขนมหวานสูตรโบราณชื่อว่า 'บัวลอยน้ำขิง' เมนูนี้ต้องการรสชาติเด่นของขิงแบบใด?",
+                  options: ["รสเปรี้ยวอมขมของใบแห้ง", "รสเผ็ดร้อนหวานอโรมาสะกดใจจากการต้มเหง้าขิงแก่", "รสจืดมันลื่นของดอกขิง", "รสหวานเจี๊ยบจากเปลือกนอกเหง้า"],
+                  ans: 1
+              },
+              base5: {
+                  q: "เมื่อนักเรียนต้องเดินทางไกลและมีอาการ 'เมารถ คลื่นไส้ อาเจียน' สามารถใช้ขิงบรรเทาด้วยวิธีใด?",
+                  options: ["ฝานเหง้าบางๆ ต้มน้ำดื่มอุ่นๆ บรรเทาอาการคลื่นไส้และขับลม", "นำใบมาทาขมับทั้งสองข้าง", "บดรากแห้งทาบริเวณท้อง", "ใช้น้ำยางสีแดงหยอดใส่ลิ้น"],
+                  ans: 0
+              }
+          }
+        },
+        { id: 3, name: "ข่า", emoji: "🥔", 
+          touch: "เหง้ามีเปลือกสีชมพูอมแดงอ่อน เนื้อแน่นมาก มีกลิ่นฉุนซ่ามีมิติเฉพาะตัว", 
+          ar: "สรรพคุณ: ขับลม แก้จุกเสียดแน่นท้อง ต้านแบคทีเรียและรักษากลากเกลื้อน", 
+          part: "เหง้าหลัก", food: "ต้มข่าไก่, เครื่องแกงคั่วเข้มข้น", life: "ใช้เหง้าฝนกับเหล้าขาวทารักษากลากเกลื้อนที่ผิวหนัง",
+          hotspot: "พบ 'สาร Galanal' บริเวณข้อต่อหน่อใหม่ มีฤทธิ์ยับยั้งเชื้อแบคทีเรียและเชื้อราผิวหนังได้ดีเยี่ยม!",
+          color: 0xd35400,
+          questions: {
+              base1: {
+                  q: "ข้อใดอธิบายลักษณะภายนอกที่เด่นชัดที่สุดของเหง้า 'ข่า' ได้อย่างถูกต้องสมบูรณ์?",
+                  options: ["เหง้ามีเปลือกสีชมพูอมแดงอ่อน เนื้อแน่น แข็งแรง กลิ่นฉุนซ่ามีเอกลักษณ์เฉพาะตัว", "หัวกลมแป้น ไม่มีข้อปล้อง เนื้อเหลวเป็นวุ้นไร้กลิ่น", "มีหนามแหลมคมรอบผล เปลือกเป็นขนสีน้ำตาล", "ลำต้นกลมเรียวเหมือนไผ่ ไม่มีส่วนเหง้าสะสมน้ำ"],
+                  ans: 0
+              },
+              base2: {
+                  q: "ส่วนใดของต้นข่าที่นำมาใช้เป็นเครื่องเทศหลักในการปรุงน้ำแกงและต้านเชื้อแบคทีเรียทางผิวหนัง?",
+                  options: ["ใบแก่ตากแห้ง", "ผลแก่แห้งในฤดูหนาว", "เหง้าหลัก", "ดอกตูมที่ยอดต้น"],
+                  ans: 2
+              },
+              base4: {
+                  q: "แกงไทยโบราณที่มีน้ำแกงสีขาวนวลจากกะทิและหอมกลิ่นสมุนไพรซ่าร้อนคือเมนูข้อใด?",
+                  options: ["แกงส้มดอกแค", "ต้มข่าไก่", "แกงเหลืองหน่อไม้ดอง", "ผัดกะเพราหมูสับ"],
+                  ans: 1
+              },
+              base5: {
+                  q: "ในอดีต หากเด็กๆ หรือผู้ใหญ่ในชุมชนเป็นโรคผิวหนังจำพวก 'กลากเกลื้อน' ภูมิปัญญาโบราณใช้ข่ารักษาอย่างไร?",
+                  options: ["นำดอกข่าต้มน้ำดื่มติดต่อกัน 10 วัน", "ใช้เหง้าสดฝนกับเหล้าขาวแล้วทาบริเวณผิวหนังที่เป็นกลากเกลื้อน", "นำใบมาเผาไฟแล้วนำผงขี้เถ้ามาโรยผิว", "ใช้น้ำคั้นจากผลมาหยอดแผลชื้น"],
+                  ans: 1
+              }
+          }
+        },
+        { id: 4, name: "กะเพรา", emoji: "🍃", 
+          touch: "ใบมีขอบหยักซี่ฟันห่างๆ ลำต้นและใบมีขนอ่อนปกคลุม กลิ่นหอมฉุนขึ้นจมูก", 
+          ar: "สรรพคุณ: ขับลมปวดท้อง แก้จุกเสียด ท้องอืดท้องเฟ้อ แก้อาการอ้วกคลื่นไส้", 
+          part: "ใบสดและยอดอ่อน", food: "ผัดกะเพราป่า, แกงป่าร้อนแรง", life: "คั้นน้ำใบดื่มเพื่อแก้อาการแน่นท้องหรือประกอบอาหารเพื่อสุขภาพ",
+          hotspot: "กล้องตรวจพบ 'น้ำมันหอมระเหย Eugenol' สะสมหนาแน่นรอบต่อมใบ ช่วยบรรเทาอาการปวดเกร็งช่องท้อง!",
+          color: 0x1b5e20,
+          questions: {
+              base1: {
+                  q: "ลักษณะใบของกะเพราที่มีกลิ่นฉุนขึ้นจมูกเฉพาะตัวที่สังเกตพบ มีรายละเอียดทางกายภาพอย่างไร?",
+                  options: ["ใบยาวเรียบไม่มีขอบหยัก ผิวมันวาวลื่น", "ใบมีขอบหยักซี่ฟัน ลำต้นและใบมีขนอ่อนปกคลุม กลิ่นหอมฉุนเด่นชัด", "ใบหนาอวบน้ำ ขอบใบมีหนาม คล้ายกระบองเพชร", "ใบกลมหนาไม่มีก้านใบ ดอกสีม่วงกลิ่นเหม็นไหม้"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของต้นกะเพราที่มีต่อมผลิตน้ำมันหอมระเหยสะสมมากที่สุด เหมาะในการประกอบอาหารไล่ลม?",
+                  options: ["เปลือกเปลือกลำต้นแก่", "รากฝอยลึก", "ใบสดและยอดอ่อน", "ผลกลมแห้ง"],
+                  ans: 2
+              },
+              base4: {
+                  q: "หากต้องการทำ 'ผัดกะเพราป่า' ให้มีรสชาติร้อนแรงและกลิ่นหอมเฉพาะตัว สมุนไพรหลักที่ต้องเน้นคือ?",
+                  options: ["ใบมะกรูดแก่ฉีกฝอย", "ใบกะเพราและยอดอ่อนสด", "เนื้อในเหง้าขิงทุบ", "กลีบดอกอัญชันแห้ง"],
+                  ans: 1
+              },
+              base5: {
+                  q: "เมื่อคนในบ้านมีอาการจุกเสียด แน่นท้อง ท้องอืด ท้องเฟ้อ โบราณนิยมใช้กะเพราช่วยเหลือเบื้องต้นอย่างไร?",
+                  options: ["นำดอกใบมาต้มอาบแก้วิงเวียนศีรษะ", "คั้นน้ำจากใบสดดื่ม หรือขยี้ดมทาท้องเด็กเพื่อช่วยขับลม", "นำใบมาพันรอบหน้าอกระงับไข้หวัด", "นำรากสดมาประคบฟันแก้ปวดฟัน"],
+                  ans: 1
+              }
+          }
+        },
+        { id: 5, name: "มะนาว", emoji: "🍋", 
+          touch: "ผลทรงกลมแป้น ผิวเปลือกเรียบ มีน้ำมันระเหยรสเปรี้ยวที่ต่อมผิว มอบความหอมสดชื่น", 
+          ar: "สรรพคุณ: ขับเสมหะ แก้ไข้ตัวร้อน บรรเทาอาการเจ็บคอ บำรุงผิว", 
+          part: "น้ำคั้นสดจากผล", food: "ต้มยำน้ำข้น, น้ำพริกกะปิ, น้ำมะนาวผสมน้ำผึ้ง", life: "คั้นผสมเกลือดื่มอุ่นๆ บรรเทาอาการไอเจ็บคออย่างรวดเร็ว",
+          hotspot: "ส่องต่อมผิวเปลือกมะนาวพบ 'สาร Limonene' และกรดมะนาว (Citric Acid) ความเข้มข้นสูง ขจัดเสมหะระคายเคืองคอ!",
+          color: 0x4caf50,
+          questions: {
+              base1: {
+                  q: "ผิวสัมผัสของผลมะนาวสดและน้ำมันระเหยที่ผิวเปลือกของมะนาวมีลักษณะอย่างไร?",
+                  options: ["ผิวขรุขระเป็นรอยบุ๋มลึกมาก คล้ายสมองไม่มีกลิ่น", "ผิวเรียบลื่น มีต่อมน้ำมันที่ผิวให้กลิ่นหอมสดชื่นเมื่อสะกิดหรือคั้น", "ผิวมีหนามแหลมเล็กๆ ปกคลุมรอบผล", "ผิวเหนียวหนืดสีส้มเข้ม รสหวานจืด"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของผลมะนาวที่มีกรดซิตริกสูงที่สุด ที่ใช้ให้รสเปรี้ยวและช่วยขับเสมหะบรรเทาเจ็บคอ?",
+                  options: ["รากแก้วที่สะสมแร่ธาตุ", "เมล็ดข้างในผล", "น้ำคั้นสดจากเนื้อในผล", "เปลือกผลชั้นนอกสุดตากแห้ง"],
+                  ans: 2
+              },
+              base4: {
+                  q: "เมนูคู่ครัวไทยในข้อใดที่ขาด 'มะนาวสด' ไม่ได้ เพราะต้องใช้ความเปรี้ยวกลมกล่อมชูรสชาติ?",
+                  options: ["ต้มยำน้ำข้น / น้ำพริกกะปิ", "บัวลอยน้ำขิง", "มันต้มขิงน้ำตาลทราย", "แกงจืดเต้าหู้หมูสับ"],
+                  ans: 0
+              },
+              base5: {
+                  q: "หากคุณครูหรือเพื่อนในกลุ่มมีอาการระคายเคืองคอ ไอแห้ง มีเสมหะเหนียวข้น ควรเตรียมสูตรยามะนาวอย่างไร?",
+                  options: ["คั้นน้ำมะนาวผสมเกลือเล็กน้อย จิบอุ่นๆ เพื่อละลายเสมหะและบรรเทาอาการไอ", "ดื่มน้ำมันสกัดจากใบมะนาว 1 แก้วเต็ม", "นำน้ำมะนาวมาบดรวมกับข่าพอกหน้าผาก", "นำเปลือกมะนาวแห้งมาเคี้ยวตอนท้องว่าง"],
+                  ans: 0
+              }
+          }
+        },
+        { id: 6, name: "มะกรูด", emoji: "🍈", 
+          touch: "ผลทรงกลมผิวขรุขระเป็นรอยบุ๋ม ใบหนาเป็นสีเขียวเข้มหยักเว้าแบ่งเป็น 2 ซีกชัดเจน กลิ่นฉุนแรงกว่ามะนาว", 
+          ar: "สรรพคุณ: บำรุงเส้นผมและหนังศีรษะ ขจัดรังแค แก้หน้ามืดวิงเวียน", 
+          part: "ใบสดและเปลือกผล", food: "แกงเทโพโบราณ, โรยใบมะกรูดในต้มยำ", life: "ใช้น้ำคั้นผลสระผมเพื่อรักษารังแค ดับกลิ่นชื้นในตู้เสื้อผ้าหรือห้องน้ำ",
+          hotspot: "วิเคราะห์ชั้นเปลือกขรุขระพบโมเลกุลน้ำมันหอมระเหยเข้นข้นสูง ช่วยบำรุงรากผมแข็งแรงและผ่อนคลายระบบประสาท!",
+          color: 0x2e7d32,
+          questions: {
+              base1: {
+                  q: "ใบมะกรูดมีลักษณะพิเศษเฉพาะตัวแตกต่างจากใบมะนาวและพืชส้มชนิดอื่นอย่างไร?",
+                  options: ["ใบกลมเล็กบางเฉียบเรียบ ไร้กลิ่น", "ใบหนาสีเขียวเข้ม มีรอยหยักเว้าตรงกลางแบ่งใบเป็น 2 ตอนคล้ายใบแฝด", "ใบเป็นหนามสั้นคล้ายเข็มรอบเส้นกลางใบ", "ขอบใบหยักลึกรุนแรงคล้ายใบมะละกอสีส้ม"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของมะกรูดที่คนโบราณนิยมใช้คั้นเอาน้ำไปสระผมเพื่อชำระล้างหนังศีรษะรักษารังแค?",
+                  options: ["เนื้อไม้และกิ่งก้านแก่", "รากใต้ดินสะสมสารเคมี", "น้ำคั้นและเปลือกขรุขระจากผล", "กลีบดอกร่วงแห้ง"],
+                  ans: 2
+              },
+              base4: {
+                  q: "เมนูอาหารไทยยอดนิยมข้อใดที่นิยมใส่ 'ใบมะกรูดฉีก' และใช้ 'ผิวมะกรูด' โขลกในพริกแกงเพื่อกลิ่นอโรมาเด่น?",
+                  options: ["แกงเทโพโบราณ / เครื่องแกงเผ็ด", "ข้าวเหนียวมะม่วงอกร่อง", "น้ำอัญชันสีฟ้าสดใส", "บัวลอยน้ำขิงถ้วยร้อน"],
+                  ans: 0
+              },
+              base5: {
+                  q: "ประโยชน์ในครัวเรือนของมะกรูดที่นอกเหนือจากบำรุงสุขภาพและการทำอาหารคาวหวานคือข้อใด?",
+                  options: ["ใช้ขัดสครับผิวหน้าป้องกันแสงแดดแผดเผา", "ฝานผลมะกรูดวางในตู้เสื้อผ้าหรือห้องน้ำเพื่อขจัดและระบายกลิ่นอับชื้น", "นำใบแห้งมาจุดไฟแทนถ่านฟืน", "ใช้น้ำมะกรูดเข้มข้นทาป้องกันผิวหนังพุพองจากไฟไหม้"],
+                  ans: 1
+              }
+          }
+        },
+        { id: 7, name: "ขมิ้นชัน", emoji: "🍂", 
+          touch: "เหง้าสีเหลืองจัดส้มอมน้ำตาล ขยี้แล้วสีเหลืองติดแน่นบนปลายนิ้ว กลิ่นหอมเย็นอุ่นๆ", 
+          ar: "สรรพคุณ: รักษาแผลในกระเพาะอาหาร สมานแผลภายนอก ขับลมบำรุงตับ", 
+          part: "เหง้าแก่ใต้ดิน", food: "แกงเหลืองใต้, ข้าวหมกไก่, ไก่ทอดขมิ้น", life: "ใช้เป็นยาสมานรักษาแผลในกระเพาะและทาแผลพุพองให้แห้งเร็ว",
+          hotspot: "สแกนพบคริสตัลสีทอง 'สาร Curcumin' ในเนื้อในเหง้า มีสรรพคุณหลักสมานกระเพาะอาหารและต้านอนุมูลอิสระทรงพลัง!",
+          color: 0xe67e22,
+          questions: {
+              base1: {
+                  q: "หากลองหักหรือขยี้เหง้าขมิ้นชัน จุดเด่นทางกายภาพที่จะติดแน่นบนผิวและมือของคุณคืออะไร?",
+                  options: ["น้ำยางเหนียวข้นหนืดสีขาวใสไร้สี", "เนื้อในสีส้มทองจัดอมเหลือง มีกลิ่นเย็นอุ่น และสีเหลืองติดทนนานบนผิว", "คริสตัลผลึกสีม่วงเงาวาวรอบเปลือกนอก", "เนื้อเหลวเน่าเปื่อยไม่มีกลิ่น"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของต้นขมิ้นชันที่อุดมไปด้วยสารสำคัญ 'เคอร์คูมิน' (Curcumin) ที่ช่วยดูแลและสมานแผลในช่องท้อง?",
+                  options: ["ใบยอดเดี่ยวสีอ่อน", "ดอกตูมสีขาวอมเขียว", "เหง้าแก่ใต้ดิน", "รากฝอยขนาดเล็กสุด"],
+                  ans: 2
+              },
+              base4: {
+                  q: "เมนูเด็ดทางภาคใต้ of ประเทศไทยที่มีสีเหลืองสวยงามตระการตาอันเนื่องมาจากสมุนไพรขมิ้นชันคือเมนูใด?",
+                  options: ["แกงเหลืองใต้ / ไก่ทอดขมิ้น", "แกงส้มดอกแคพริกขี้หนูสด", "ต้มยำน้ำใสไข่ตุ๋น", "แกงจืดวุ้นเส้นเต้าหู้หมูสับ"],
+                  ans: 0
+              },
+              base5: {
+                  q: "หากคนไข้มีปัญหาปวดท้องเนื่องจากโรคกระเพาะอาหารอักเสบ ท้องอืดท้องเฟ้อ ขมิ้นชันสามารถช่วยได้อย่างไร?",
+                  options: ["นำใบมาพันขมับและข้อเท้าลดกรด", "นำผงเหง้าขมิ้นชันมาบดละลายน้ำหรือกินแบบแคปซูลเพื่อเคลือบแผลในกระเพาะ", "บดเหง้าหยอดตาตอนตื่นเช้า", "นำขมิ้นชันสดมาผูกรอบเอวขณะทำกิจกรรม"],
+                  ans: 1
+              }
+          }
+        },
+        { id: 8, name: "อัญชัน", emoji: "🌸", 
+          touch: "กลีบดอกเดี่ยวสีม่วงครามสดใส บอบบางอ่อนนุ่ม ดมแล้วไร้กลิ่นเด่นชัด", 
+          ar: "สรรพคุณ: บำรุงสายตา เพิ่มประสิทธิภาพการมองเห็น กระตุ้นเลือดไปเลี้ยงส่วนปลาย", 
+          part: "ดอกสด", food: "น้ำอัญชันมะนาวหวาน, ข้าวหอมดอกอัญชัน", life: "คั้นดอกสดทาคิ้วหรือหนังศีรษะเพื่อช่วยให้ผมดกดำงามเรียบร้อย",
+          hotspot: "ตรวจพบสารกลุ่มพฤกษเคมี 'Anthocyanin' บนกลีบดอกไม้สีน้ำเงิน ช่วยปกป้องหลอดเลือดฝอยที่บำรุงจอประสาทตา!",
+          color: 0x3f51b5,
+          questions: {
+              base1: {
+                  q: "จากการสังเกตและสัมผัสดอกอัญชันจริง ดอกอัญชันมีโครงสร้างและรูปลักษณ์ทางกายภาพอย่างไร?",
+                  options: ["กลีบดอกแข็งหยาบหนา สีแดงสดไร้เกสรและกลิ่น", "กลีบดอกเดี่ยวละเอียด สีม่วงครามสดใส บอบบางและนุ่มมือ", "กลีบสีเหลืองมีขนหนามขึ้นรอบๆ ดอก", "ดอกทรงระฆังยาวสีขาวขรุขระกลิ่นเหม็นเปรี้ยว"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนใดของต้นอัญชันที่เป็นพระเอกในการให้สีน้ำเงินครามธรรมชาติเพื่อสกัดสีย้อมและทำเครื่องดื่ม?",
+                  options: ["เถาไม้เลื้อยแห้ง", "ใบแก่ร่วงหล่น", "ดอกสดสีน้ำเงินคราม", "ฝักแก่สีน้ำตาล"],
+                  ans: 2
+              },
+              base4: {
+                  q: "วิทยาศาสตร์รอบตัว: หากต้องการทำเครื่องดื่ม 'น้ำอัญชันมะนาว' ให้เปลี่ยนสีจากน้ำเงินเป็นสีม่วงสดใส ต้องใช้กลไกใด?",
+                  options: ["บีบมะนาวที่มีความเป็นกรดลงไปทำปฏิกิริยากับสารสีน้ำเงินในอัญชัน", "ใส่เกลือจำนวนมากขณะน้ำอุ่นร้อนจัด", "ขูดเหง้าข่าทอดผสมลงไป", "บดใบกะเพราลงไปปั่นผสม"],
+                  ans: 0
+              },
+              base5: {
+                  q: "ความเชื่อและประโยชน์ดั้งเดิมในการดูแลร่างกายด้วยดอกอัญชันเกี่ยวเนื่องกับการบำรุงความงามคือข้อใด?",
+                  options: ["นำดอกสดมาขยี้ทาคิ้วหรือหนังศีรษะเพื่อช่วยให้คิ้วและเส้นผมดกดำเงางาม", "บดตากแห้งมาขัดฟันให้ขาวสว่าง", "นำรากแห้งมาเคี้ยวแก้อาการปวดกล้ามเนื้อน่อง", "นำใบมาแปะรักษารอยแผลเป็นนูนพุพอง"],
+                  ans: 0
+              }
+          }
+        },
+        { id: 9, name: "ว่านหางจระเข้", emoji: "🌵", 
+          touch: "ใบนิ้วเรียวยาวขอบหนาม แข็งอวบน้ำ ภายในประกอบด้วยเจลลี่วุ้นใสลื่นเหนียวหนืด", 
+          ar: "สรรพคุณ: รักษาแผลไฟไหม้ น้ำร้อนลวก บรรเทาผิวไหม้แดด กระตุ้นการสร้างเซลล์ผิว", 
+          part: "เจลลี่วุ้นในใบ", food: "วุ้นว่านหางจระเข้ลอยแก้วในน้ำเชื่อมใบเตย", life: "หั่นวุ้นใสพอกแผลไหม้ แผลโดนน้ำร้อนลวกทันทีเพื่อลดความร้อนผิว",
+          hotspot: "พบสารประเภท 'Aloin' และวุ้นเจลหนืดโมเลกุลน้ำตาลซับซ้อน ช่วยสมานเซลล์ผิวที่พุพองจากความร้อน!",
+          color: 0x4caf50,
+          questions: {
+              base1: {
+                  q: "เมื่อนำใบของว่านหางจระเข้มาปอกเปลือกสีเขียวภายนอกออก จะพบเนื้อในมีลักษณะทางกายภาพอย่างไร?",
+                  options: ["เนื้อแป้งสีขาวแห้งเปราะกรอบคล้ายมันสำปะหลัง", "วุ้นใสลื่นเหนียวหนืด มีความฉ่ำเย็นชุ่มชื้นกักเก็บน้ำได้ดี", "แกนเหนียวสีแดงเข้มมีกลิ่นเหม็นไหม้", "เนื้อทรายหยาบสีส้มร้อนจัด"],
+                  ans: 1
+              },
+              base2: {
+                  q: "ส่วนประกอบใดของว่านหางจระเข้ที่นำมาใช้ทาบรรเทาอาการแสบร้อนพุพองของผิวหนังได้โดยตรงอย่างปลอดภัย?",
+                  options: ["หนามแหลมคมขอบนอกใบ", "วุ้นใสภายในใบ (ที่ผ่านการล้างยางสีเหลืองและปอกเปลือกเรียบร้อยแล้ว)", "รากแก้วที่ชอนไชดิน", "น้ำยางสีเหลืองจากรอยตัดใบดิบ"],
+                  ans: 1
+              },
+              base4: {
+                  q: "หากต้องการนำสมุนไพรชนิดนี้มาประกอบอาหาร ขนมหวานดับร้อนที่นำเนื้อว่านหางจระเข้มาหั่นสี่เหลี่ยมคือเมนูใด?",
+                  options: ["ไก่ผัดว่านหางจระเข้แห้ง", "วุ้นว่านหางจระเข้ลอยแก้วในน้ำเชื่อมใบเตยหวานชื่นใจ", "บัวลอยน้ำขิงว่านหางต้มข้น", "แกงเผ็ดว่านหางจระเข้กะทิ"],
+                  ans: 1
+              },
+              base5: {
+                  q: "หากเดินเข้าครัวทำกับข้าวแล้วมือเผอิญสัมผัสโดนกระทะร้อนหรือ 'น้ำร้อนลวก' แสบร้อนผิว ขั้นตอนการปฐมพยาบาลด้วยสมุนไพรตัวนี้คือ?",
+                  options: ["ปอกและล้างวุ้นใสสะอาด มาฝานประคบพอกแผลทันทีเพื่อระบายลดความร้อนผิวหนังและสมานผิว", "นำขอบใบที่มีหนามมาขูดขีดแผลเพื่อระบายหนอง", "นำใบแห้งมาบดพอกทับทันทีโดยไม่ใช้น้ำล้าง", "นำเนื้อใบสีเขียวเคี้ยวสดประคบสะดือ"],
+                  ans: 0
+              }
+          }
+        },
+        { id: 10, name: "ดอกแค", emoji: "🌙", 
+          touch: "ดอกรูปเสี้ยวพระจันทร์หรือฝักถั่ว มีกลีบดอกสีขาวนวลสัมผัสนุ่ม มีเกสรสีเหลืองกึ่งขมด้านใน", 
+          ar: "สรรพคุณ: ป้องกันไข้หัวลม แก้ไข้เปลี่ยนฤดู บำรุงกระดูกและฟัน บำรุงสายตา", 
+          part: "ดอกอ่อน (แกะเกสรด้านในออก)", food: "แกงส้มดอกแคพริกขี้หนู, ดอกแคชุบแป้งทอดจิ้มบ๊วย", life: "ต้มแกงส้มทานในช่วงรอยต่อเปลี่ยนฤดูกาลเพื่อป้องกันไข้หวัดคัดจมูก",
+          hotspot: "ตรวจพบปริมาณวิตามินซี (Vitamin C) และแคลเซียมสูงบริเวณกลีบเลี้ยง ช่วยปรับปรุงภูมิคุ้มกันของระบบร่างกาย!",
+          color: 0x81c784,
+          questions: {
+              base1: {
+                  q: "รูปลักษณ์และสีสันโดดเด่นสะดุดตาของดอกแคสดมีลักษณะทางกายภาพอย่างไร?",
+                  options: ["ทรงกลมสมมาตร ผิวเปลือกขรุขระเต็มไปด้วยต่อมน้ำมันฉุน", "ดอกรูปเสี้ยวพระจันทร์หรือฝักถั่ว ดอกสีขาวนวลหรือสีแดง สัมผัสอัดแน่นนุ่มนวลก้านดอกยาว", "ทรงกรวยแคบสีม่วงมีหนามแหลมตามฐานดอก", "ทรงกลีบฝอยกระจายคล้ายสีน้ำตาลหยาบ"],
+                  ans: 1
+              },
+              base2: {
+                  q: "เมื่อต้องการนำดอกแคสดมาทำอาหารทานเพื่อบำรุงสุขภาพ ภูมิปัญญาไทยสอนให้เด็ดส่วนใดออกเพื่อลดความขมปร่า?",
+                  options: ["แกะเอาเกสรตัวผู้ (ก้านเกสรสีเหลืองข้างใน) ออกเพื่อลดรสชาติขมจัด", "เด็ดทิ้งกลีบดอกทั้งหมด เหลือเพียงก้านเลี้ยงกึ่งขม", "ขูดเอาผิวเปลือกนอกก้านเล็บทิ้ง", "นำเมล็ดสีแดงออกเท่านั้น"],
+                  ans: 0
+              },
+              base4: {
+                  q: "แกงโบราณอันขึ้นชื่อประจำภาคกลางที่นิยมนำดอกแคอ่อนมาต้มร่วมเพื่อชูรสเปรี้ยวเค็มเผ็ดคือแกงใด?",
+                  options: ["แกงเทโพโบราณหมูสามชั้น", "แกงส้มดอกแคพริกแกงส้มสด", "ต้มยำน้ำข้นกุ้งแม่น้ำ", "แกงเหลืองหน่อไม้ดองใต้"],
+                  ans: 1
+              },
+              base5: {
+                  q: "ประโยชน์และภูมิปัญญาสุขภาพดั้งเดิมในการรับประทานแกงส้มดอกแคช่วง 'เปลี่ยนผ่านรอยต่อฤดู' (ไข้หัวลม) คืออะไร?",
+                  options: ["ช่วยสลายไขมันตกค้างในตับและกระเพาะอาหารอย่างรวดเร็ว", "ช่วยป้องกันไข้หวัดคัดจมูก ปรับสมดุลอุณหภูมิร่างกายจากวิตามินซีและแคลเซียมสูง", "ช่วยบรรเทาอาการเจ็บกระดูกจากแผลบวม", "ช่วยลดอาการมึนงงเมาค้างเหล้า"],
+                  ans: 1
+              }
+          }
+        }
+    ];
+
+    let currentHerb = null;
+    let currentMode = 'touch'; // 'touch' or 'ar'
+    let keysCollected = new Set();
+    let hotspotFound = false;
+    let scoreChart = null;
+    let currentQuizBase = null; // Track current base in modal
+
+    // ใหม่: ระบบเก็บแต้มรายฐาน (เริ่ม 10 คะแนน หักครั้งละ 2 คะแนนเมื่อเดาผิด ต่ำสุด 2 คะแนน)
+    let baseScores = { 1: 10, 2: 10, 3: 10, 4: 10, 5: 10 };
+
+    // Three.js Simulation Variables (DECLARED ONCE GLOBALLY)
+    let scene, camera, renderer, herbMesh;
+    let isDragging = false;
+    let previousMousePosition = { x: 0, y: 0 };
+    let mouseX = 0, mouseY = 0; // ใช้เช็คระยะคลิกแท้ป้องกันหักคะแนนขณะลากหมุน
+
+    let groupsLeaderboard = [
+        { id: 1, name: "กลุ่มตะไคร้", bases: 45, vault: 20, present: 18, teamwork: 19, total: 102 },
+        { id: 2, name: "กลุ่มขิง", bases: 40, vault: 18, present: 16, teamwork: 17, total: 91 },
+        { id: 3, name: "กลุ่มกะเพรา", bases: 48, vault: 20, present: 19, teamwork: 20, total: 107 }
+    ];
+
+    function init() {
+        // Render Herb Selector Grid
+        const grid = document.getElementById('herb-grid');
+        grid.innerHTML = herbDatabase.map(h => `
+            <button onclick="selectHerb(${h.id})" class="bg-white/75 p-5 rounded-[24px] shadow-sm border border-white hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-md transition-all flex flex-col items-center transform hover:-translate-y-1">
+                <span class="text-4xl mb-2 filter drop-shadow">${h.emoji}</span>
+                <span class="text-xs font-extrabold text-emerald-950">${h.name}</span>
+            </button>
+        `).join('');
+
+        // Populate Modal Select Menu
+        const modalSelect = document.getElementById('score-group-name');
+        modalSelect.innerHTML = herbDatabase.map(h => `
+            <option value="กลุ่ม${h.name}">กลุ่ม${h.name}</option>
+        `).join('');
+
+        renderLeaderboard();
+        initDefaultChart();
+    }
+
+    function scrollToSection(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function selectHerb(id) {
+        currentHerb = herbDatabase.find(h => h.id === id);
+        if (!currentHerb) return;
+        
+        keysCollected.clear();
+        hotspotFound = false;
+
+        // รีเซ็ตคะแนนรายด่านของสมุนไพรนี้ใหม่ทั้งหมดเพื่อเริ่มต้นสืบเสาะ
+        baseScores = { 1: 10, 2: 10, 3: 10, 4: 10, 5: 10 };
+        
+        const dispName = document.getElementById('display-herb-name');
+        if (dispName) dispName.innerText = currentHerb.name;
+
+        const bgEmoji = document.getElementById('bg-emoji');
+        if (bgEmoji) bgEmoji.innerText = currentHerb.emoji;
+
+        const missionPanel = document.getElementById('mission-panel');
+        if (missionPanel) missionPanel.classList.remove('hidden');
+
+        const modeSel = document.getElementById('mode-selector');
+        if (modeSel) modeSel.classList.remove('hidden');
+
+        const keyCardCont = document.getElementById('keycard-container');
+        if (keyCardCont) keyCardCont.classList.add('hidden');
+        
+        // Reset Base Locks and UI styles
+        for(let i=1; i<=5; i++){
+            const lockEl = document.getElementById(`lock-${i}`);
+            if (lockEl) lockEl.innerText = "🔒";
+            
+            const baseEl = document.getElementById(`base-${i}`);
+            if (baseEl) {
+                baseEl.className = "bg-white/90 p-5 rounded-2xl border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all shadow-sm relative";
+            }
+        }
+        
+        resetVault();
+        updateKeyUI();
+        updateMissionTexts();
+        updateScoresUI();
+
+        // Initialize / Rebuild Three.js viewport
+        initThreeJS(currentHerb);
+        
+        playTone(440, 'sine', 0.2); // Select Herb audio cue
+        showNotification("พืชสมุนไพรใหม่", `คุณได้เปิดภารกิจของสมุนไพร "${currentHerb.name}" แล้ว! ด่านละ 10 คะแนนเต็ม`, 'success');
+        scrollToSection('game-area');
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('btn-touch').classList.toggle('mode-active', mode === 'touch');
+        document.getElementById('btn-touch').classList.toggle('bg-white', mode !== 'touch');
+        document.getElementById('btn-ar').classList.toggle('mode-active', mode === 'ar');
+        document.getElementById('btn-ar').classList.toggle('bg-white', mode !== 'ar');
+
+        // Show AR Viewer if AR mode is selected
+        const arViewer = document.getElementById('ar-viewer-container');
+        if (mode === 'ar') {
+            arViewer.classList.remove('hidden');
+            setTimeout(() => {
+                const instructions = document.getElementById('ar-instructions');
+                if (instructions) instructions.style.opacity = 0;
+            }, 3500);
+        } else {
+            arViewer.classList.add('hidden');
+        }
+        updateMissionTexts();
+    }
+
+    function updateMissionTexts() {
+        if(!currentHerb) return;
+        const text1 = document.getElementById('text-1');
+        const text3 = document.getElementById('text-3');
+        
+        if (currentMode === 'touch') {
+            if (keysCollected.has(1)) {
+                text1.innerHTML = `<span class="text-emerald-700 font-extrabold">[โหมดสัมผัสจริง]</span> สังเกตของจริงบนโต๊ะกลุ่ม: <b>${currentHerb.touch}</b>`;
+            } else {
+                text1.innerHTML = `<span class="text-emerald-700 font-extrabold">[โหมดสัมผัสจริง]</span> คลิกด่านนี้เพื่อตอบคำถามพฤกษศาสตร์ของพืชจริงและปลดล็อกกุญแจดอกที่ 1`;
+            }
+            if (keysCollected.has(3)) {
+                text3.innerHTML = `<span class="text-emerald-700 font-extrabold">[สแกนกล้องเสมือน AR สำเร็จ]</span> สรรพคุณทางยา: <b>${currentHerb.ar}</b>`;
+            } else {
+                text3.innerHTML = `<span class="text-amber-600 font-semibold">⚠️ ต้องการสลับโหมดเป็น 'AR Scan' ด้านบนเพื่อจำลองการส่องจุดสำรวจเร้นลับใต้ใบ</span>`;
+            }
+        } else {
+            if (keysCollected.has(1)) {
+                text1.innerHTML = `<span class="text-emerald-700 font-extrabold">[โหมดสัมผัสจริง]</span> สังเกตของจริงบนโต๊ะกลุ่ม: <b>${currentHerb.touch}</b>`;
+            } else {
+                text1.innerHTML = `<span class="text-amber-600 font-semibold">⚠️ ต้องการสลับเป็นโหมด 'Touch-Hand' เพื่อเรียนรู้กายภาพจากของจริงในด่านแรก</span>`;
+            }
+            if (hotspotFound) {
+                text3.innerHTML = `<span class="text-emerald-700 font-extrabold">[สแกนกล้องเสมือน AR สำเร็จ]</span> สรรพคุณทางยา: <b>${currentHerb.ar}</b>`;
+            } else {
+                text3.innerHTML = `<span class="text-rose-600 font-extrabold">⚠️ พบโครงสร้างโมเดลแล้ว! กรุณาคลิกหมุนโมเดลในกล่องสแกนด้านบน แล้วคลิก "จุดวงกลมสีทอง (Hotspot)" เพื่อเปิดบันทึกวิจัยพฤกษศาสตร์เสียก่อน</span>`;
+            }
+        }
+    }
+
+    // ฟังก์ชันคำนวณและปรับโฉมป้ายคะแนนทั้งหมดแบบเรียลไทม์
+    function updateScoresUI() {
+        let totalEarned = 0;
+        
+        for (let i = 1; i <= 5; i++) {
+            const badge = document.getElementById(`score-badge-${i}`);
+            const isUnlocked = keysCollected.has(i);
+            const currentScore = baseScores[i];
+            
+            if (badge) {
+                if (isUnlocked) {
+                    badge.innerText = `ได้ ${currentScore} คะแนน`;
+                    badge.className = "text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold border border-emerald-300";
+                    totalEarned += currentScore;
+                } else {
+                    badge.innerText = `คะแนนวิจัย: ${currentScore}`;
+                    if (currentScore === 10) {
+                        badge.className = "text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold border border-amber-300 animate-pulse";
+                    } else if (currentScore > 4) {
+                        badge.className = "text-[10px] bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full font-bold border border-orange-300";
+                    } else {
+                        badge.className = "text-[10px] bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full font-bold border border-rose-300";
+                    }
+                }
+            }
+        }
+
+        // แสดงผลรวมที่หัวตู้เซฟและหัวใจสำคัญ
+        const liveTotalEl = document.getElementById('live-total-score');
+        if (liveTotalEl) {
+            liveTotalEl.innerText = totalEarned;
+        }
+    }
+
+    function triggerBaseAction(num) {
+        if(!currentHerb) return;
+        const targetBaseNum = Number(num);
+
+        // Mode and state checks
+        if (targetBaseNum === 1 && currentMode !== 'touch') {
+            triggerErrorSound();
+            showNotification("สลับโหมดก่อนนะ!", "ด่าน 1 นักเรียนต้องดม สัมผัส สังเกตผิวสัมผัสจริงพืชก่อน! กรุณาสลับไปโหมด 'Touch-Hand' ด้านบน", "error");
+            return;
+        }
+        if (targetBaseNum === 3 && currentMode !== 'ar') {
+            triggerErrorSound();
+            showNotification("สลับโหมดก่อนนะ!", "ด่าน 3 สกัดสารเคมีลับใต้ใบ! กรุณาสลับไปโหมด 'AR Scan (3D)' ด้านบนและหมุนหากล่องสารสำคัญ", "error");
+            return;
+        }
+        if (targetBaseNum === 3 && !hotspotFound) {
+            triggerErrorSound();
+            showNotification("หา Hotspot ก่อนนะ!", "นักวิจัยต้องลากหมุนโมเดล 3 มิติ และคลิกปุ่มกลม 'สีทอง' เพื่อเก็บกู้สารประกอบก่อน!", "error");
+            return;
+        }
+
+        // Base 3 is the interactive AR 3D scan - directly unlocks when hotspot was already clicked
+        if (targetBaseNum === 3) {
+            unlockBase(3);
+            return;
+        }
+
+        // Open Quiz Modal for Bases 1, 2, 4, 5
+        openQuizModal(targetBaseNum);
+    }
+
+    function openQuizModal(baseNum) {
+        currentQuizBase = Number(baseNum);
+        
+        // เช็คหากด่านนี้ปลดล็อกไปแล้ว ห้ามแก้คะแนนซ้ำ
+        if (keysCollected.has(currentQuizBase)) {
+            showNotification("ปลดล็อกสำเร็จแล้ว", "ด่านนี้กลุ่มของท่านทำภารกิจสำเร็จแล้ว สามารถข้ามไปด่านอื่นได้เลยครับ", "amber");
+            return;
+        }
+
+        const qData = currentHerb.questions['base' + currentQuizBase];
+        
+        document.getElementById('quiz-modal-badge').innerText = `ด่านที่ ${currentQuizBase}`;
+        document.getElementById('quiz-modal-title').innerText = getBaseTitle(currentQuizBase);
+        document.getElementById('quiz-question-text').innerText = qData.q;
+        
+        // อัปเดตคะแนนสะสมแบบเรียลไทม์ในหน้าต่างคำถาม
+        document.getElementById('quiz-current-potential').innerText = `${baseScores[currentQuizBase]} / 10 คะแนน`;
+
+        const optionsContainer = document.getElementById('quiz-options-container');
+        optionsContainer.innerHTML = qData.options.map((opt, index) => `
+            <button onclick="submitAnswer(${index})" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition-all font-bold text-xs md:text-sm text-slate-800 flex items-center gap-3">
+                <span class="bg-slate-100 text-slate-700 rounded-full w-7 h-7 flex items-center justify-center border text-xs font-black">${String.fromCharCode(65 + index)}</span>
+                <span>${opt}</span>
+            </button>
+        `).join('');
+
+        const modal = document.getElementById('quiz-modal');
+        modal.classList.remove('hidden');
+    }
+
+    function closeQuizModal() {
+        document.getElementById('quiz-modal').classList.add('hidden');
+        currentQuizBase = null;
+    }
+
+    function getBaseTitle(num) {
+        switch(Number(num)) {
+            case 1: return "HERB IDENTITY - อัตลักษณ์พืชจริง";
+            case 2: return "HERB PART - ส่วนที่เป็นประโยชน์";
+            case 4: return "HERB DETECTIVE - นักสืบก้นครัว";
+            case 5: return "HERB IN LIFE - สมุนไพรคู่ชีวิต";
+            default: return "คำถามทดสอบผู้พิทักษ์";
+        }
+    }
+
+    function submitAnswer(selectedIndex) {
+        if (currentQuizBase === null || !currentHerb) return;
+
+        const qData = currentHerb.questions['base' + currentQuizBase];
+        const unlockedBaseNum = Number(currentQuizBase);
+
+        if (Number(selectedIndex) === Number(qData.ans)) {
+            // ตอบถูกต้อง
+            closeQuizModal();
+            unlockBase(unlockedBaseNum);
+            showNotification("ถูกต้อง!", `เก่งมากผู้พิทักษ์! ปลดล็อกกุญแจทองคำด่านที่ ${unlockedBaseNum} สำเร็จ ได้รับ ${baseScores[unlockedBaseNum]} คะแนน!`, "success");
+        } else {
+            // ตอบผิด: หักคะแนนสะสมด่านนั้นๆ ครั้งละ 2 คะแนน (ขั้นต่ำ 2 คะแนน)
+            triggerErrorSound();
+            baseScores[unlockedBaseNum] = Math.max(2, baseScores[unlockedBaseNum] - 2);
+            
+            // อัปเดต UI คะแนนเรียลไทม์
+            document.getElementById('quiz-current-potential').innerText = `${baseScores[unlockedBaseNum]} / 10 คะแนน`;
+            updateScoresUI();
+            
+            showNotification("คำตอบยังไม่ถูก!", `ระบบหักคะแนนเดาสุ่ม ด่านนี้คงเหลือ ${baseScores[unlockedBaseNum]} คะแนน ลองพินิจของจริงอีกรอบครับ!`, "error");
+        }
+    }
+
+    function unlockBase(num) {
+        const baseNum = Number(num);
+        keysCollected.add(baseNum);
+        triggerUnlockSound();
+
+        // Visually update status cards
+        const lockEl = document.getElementById(`lock-${baseNum}`);
+        if (lockEl) lockEl.innerText = "🔑";
+
+        const baseEl = document.getElementById(`base-${baseNum}`);
+        if (baseEl) {
+            baseEl.classList.remove('bg-white/90');
+            baseEl.classList.add('bg-emerald-50', 'border-emerald-500', 'shadow-md');
+        }
+
+        // Dynamically feed results into Vault
+        if(baseNum === 1) {
+            const hValEl = document.getElementById('h-val');
+            if (hValEl) hValEl.innerText = currentHerb.name;
+            const text1El = document.getElementById('text-1');
+            if (text1El) text1El.innerHTML = `<span class="text-emerald-700 font-extrabold">[ข้อมูลสัมผัสจริง]</span> <b>${currentHerb.touch}</b>`;
+        }
+        if(baseNum === 2) {
+            const eValEl = document.getElementById('e-val');
+            if (eValEl) eValEl.innerText = currentHerb.part;
+            const text2El = document.getElementById('text-2');
+            if (text2El) text2El.innerHTML = `<span class="text-emerald-800 font-bold">[ข้อมูลวิเคราะห์]</span> ใช้ส่วน: <b>${currentHerb.part}</b>`;
+        }
+        if(baseNum === 3) {
+            const rValEl = document.getElementById('r-val');
+            if (rValEl) rValEl.innerText = currentHerb.ar;
+            const text3El = document.getElementById('text-3');
+            if (text3El) text3El.innerHTML = `<span class="text-emerald-700 font-extrabold">[สแกนกล้องเสมือน AR สำเร็จ]</span> สรรพคุณทางยา: <b>${currentHerb.ar}</b>`;
+        }
+        if(baseNum === 4) {
+            const text4El = document.getElementById('text-4');
+            if (text4El) text4El.innerHTML = `<span class="text-emerald-800 font-bold">[นักสืบอาหารก้นครัว]</span> พืชชนิดนี้ใช้รังสรรค์เมนู: <b>${currentHerb.food}</b>`;
+        }
+        if(baseNum === 5) {
+            const bValEl = document.getElementById('b-val');
+            if (bValEl) bValEl.innerText = currentHerb.life;
+            const text5El = document.getElementById('text-5');
+            if (text5El) text5El.innerHTML = `<span class="text-emerald-800 font-bold">[คู่มือช่วยเหลือชุมชน]</span> ในชีวิตจริงใช้แก้ไขเหตุการณ์วิกฤต: <b>${currentHerb.life}</b>`;
+        }
+        
+        updateKeyUI();
+        updateScoresUI();
+    }
+
+    function updateKeyUI() {
+        const container = document.getElementById('key-slots');
+        if (!container) return;
+        
+        container.innerHTML = Array.from({length: 5}, (_, i) => {
+            const baseId = Number(i + 1);
+            const hasKey = keysCollected.has(baseId);
+            
+            // ใช้ฟิลเตอร์ GPU Inline เสมอเพื่อบังคับให้เบราว์เซอร์สลับภาพขาวดำ-กุญแจทองสะท้อนเงา สว่างทันที
+            const filterStyle = hasKey 
+                ? 'drop-shadow(0 0 10px #f59e0b) saturate(1.8)' 
+                : 'grayscale(100%)';
+            const opacityStyle = hasKey ? '1' : '0.25';
+            const scaleStyle = hasKey ? 'scale(1.2)' : 'scale(1)';
+            
+            return `
+                <span 
+                    class="text-2xl transition-all duration-300 inline-block" 
+                    style="filter: ${filterStyle}; opacity: ${opacityStyle}; transform: ${scaleStyle};"
+                >
+                    🔑
+                </span>`;
+        }).join('');
+    }
+
+    function resetVault() {
+        const elements = {
+            'h-val': '---',
+            'e-val': '---',
+            'r-val': '---',
+            'b-val': '---',
+            'text-1': 'รอการสัมผัสของจริง...',
+            'text-2': 'รอการสืบค้นส่วนประกอบ...',
+            'text-3': 'รอการสแกน AR...',
+            'text-4': 'รอการวิเคราะห์เมนูอาหาร...',
+            'text-5': 'รอประมวลโจทย์วิถีชีวิต...'
+        };
+        for (const [id, val] of Object.entries(elements)) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = val;
+        }
+    }
+
+    function getEarnedBasesTotal() {
+        let total = 0;
+        for (let i = 1; i <= 5; i++) {
+            if (keysCollected.has(i)) {
+                total += baseScores[i];
+            }
+        }
+        return total;
+    }
+
+    function finalUnlock() {
+        if(keysCollected.size < 5) {
+            triggerErrorSound();
+            showNotification("กุญแจยังไม่ครบ", "ยังสะสมกุญแจความรู้วิจัยไม่ครบ 5 ดอกเลยผู้พิทักษ์! กรุณาแก้ด่านให้ครบถ้วนก่อนสลายคำสาป", "error");
+            return;
+        }
+
+        triggerSuccessSound();
+        
+        const cardImgSrc = generateKeycardCanvas(currentHerb);
+        
+        const keycardImg = document.getElementById('keycard-real-image');
+        keycardImg.src = cardImgSrc;
+        
+        const downloadBtn = document.getElementById('btn-download-image');
+        downloadBtn.href = cardImgSrc;
+        downloadBtn.download = `Keycard_${currentHerb.name}.png`;
+        
+        // Unhide keycard container
+        const cardContainer = document.getElementById('keycard-container');
+        cardContainer.classList.remove('hidden');
+        
+        showNotification("ถอดรหัสลับสำเร็จ!", "การ์ดกุญแจทองคำผู้พิทักษ์ถูกบันทึกสำเร็จ สามารถกดยืนยันเซฟลงอุปกรณ์ได้เลย!", "success");
+        scrollToSection('keycard-container');
+    }
+
+    function generateKeycardCanvas(herb) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 420;
+        const ctx = canvas.getContext('2d');
+        const finalBasesScore = getEarnedBasesTotal();
+
+        // Draw solid gradient background
+        const grad = ctx.createLinearGradient(0, 0, 600, 420);
+        grad.addColorStop(0, '#fffbeb');
+        grad.addColorStop(0.5, '#fef3c7');
+        grad.addColorStop(1, '#fde68a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 600, 420);
+
+        // Draw outer golden border
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, 586, 406);
+
+        // Draw inner shiny border
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(20, 20, 560, 380);
+
+        // Draw fancy corner brackets
+        ctx.fillStyle = '#78350f';
+        const bracketSize = 35;
+        const thickness = 6;
+        // Top-Left
+        ctx.fillRect(20, 20, bracketSize, thickness);
+        ctx.fillRect(20, 20, thickness, bracketSize);
+        // Top-Right
+        ctx.fillRect(580 - bracketSize, 20, bracketSize, thickness);
+        ctx.fillRect(580 - thickness, 20, thickness, bracketSize);
+        // Bottom-Left
+        ctx.fillRect(20, 400 - thickness, bracketSize, thickness);
+        ctx.fillRect(20, 400 - bracketSize, thickness, bracketSize);
+        // Bottom-Right
+        ctx.fillRect(580 - bracketSize, 400 - thickness, bracketSize, thickness);
+        ctx.fillRect(580 - thickness, 400 - bracketSize, thickness, bracketSize);
+
+        // Header Title
+        ctx.fillStyle = '#78350f';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 24px "Prompt", sans-serif';
+        ctx.fillText('🏆 การ์ดทองคำผู้พิทักษ์', 300, 60);
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = 'bold 12px "Prompt", sans-serif';
+        ctx.fillText('SMART HERB AR ESCAPE QUEST — CERTIFICATE OF SUCCESS', 300, 85);
+
+        // Badge Graphic
+        ctx.beginPath();
+        ctx.arc(300, 175, 60, 0, Math.PI * 2);
+        ctx.fillStyle = '#065f46';
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Render Herb Emoji
+        ctx.font = '64px "Prompt", Arial, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(herb.emoji, 300, 170);
+
+        ctx.textBaseline = 'alphabetic';
+
+        // Herb Name text
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 32px "Prompt", sans-serif';
+        ctx.fillText(herb.name, 300, 275);
+
+        // Unlock Status Text with actual recorded scores
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 16px "Prompt", sans-serif';
+        ctx.fillText(`🔓 ปลดล็อก 5/5 ด่าน — คะแนนวิจัย: ${finalBasesScore}/50 คะแนน`, 300, 310);
+
+        // Serial Code
+        ctx.fillStyle = '#78350f';
+        ctx.font = '14px "Courier New", monospace';
+        ctx.fillText(`รหัสคีย์โค้ดทองคำ: HERB-${herb.id}4096-SECURE`, 300, 345);
+
+        // Footer watermark
+        ctx.fillStyle = '#92400e';
+        ctx.font = '9px "Prompt", sans-serif';
+        ctx.fillText('ยืนยันประเมินผลกลางเครือข่ายความรอบรู้พฤกษศาสตร์ STAD', 300, 380);
+
+        return canvas.toDataURL('image/png');
+    }
+
+    function initThreeJS(herb) {
+        const dom = document.getElementById('three-canvas-target');
+        if (!dom) return;
+
+        // Clear existing canvas rendering
+        dom.innerHTML = `
+            <div id="ar-instructions" class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-center p-6 pointer-events-none z-10 transition-opacity duration-500">
+                <span class="text-4xl mb-2 animate-bounce">📱</span>
+                <h4 class="font-bold text-sm text-emerald-300">กล้องสแกนวัตถุสมือนสามมิติ</h4>
+                <p class="text-[11px] text-slate-400 mt-1 max-w-xs">หมุนสแกนสมุนไพร เพื่อค้นหา "จุดสำรวจเร้นลับ (Hotspot สีทอง)" ที่อยู่ยอดลำต้น เพื่อเปิดขุมทรัพย์สรรพคุณ</p>
+            </div>
+        `;
+
+        // Create scene
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+
+        // Camera setup - zoomed in slightly for better focus
+        const aspect = dom.clientWidth / 250;
+        camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
+        camera.position.z = 10;
+
+        // WebGL Renderer
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(dom.clientWidth, 250);
+        dom.appendChild(renderer.domElement);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+
+        // Base group mesh representing the herb
+        herbMesh = new THREE.Group();
+
+        // Standard materials
+        const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.8 });
+        const leafMaterial = new THREE.MeshStandardMaterial({ color: herb.color || 0x2e7d32, roughness: 0.5, side: THREE.DoubleSide });
+
+        // Stem Cylinder Mesh
+        const stemGeom = new THREE.CylinderGeometry(0.15, 0.25, 6, 8);
+        const stem = new THREE.Mesh(stemGeom, stemMaterial);
+        stem.position.y = 0;
+        herbMesh.add(stem);
+
+        // Leaf cones
+        for (let i = 0; i < 5; i++) {
+            const leafGeom = new THREE.ConeGeometry(0.8, 2.5, 4);
+            const leaf = new THREE.Mesh(leafGeom, leafMaterial);
+            leaf.scale.set(1, 0.1, 1);
+            leaf.rotation.x = Math.PI / 3;
+            leaf.rotation.z = (i * Math.PI * 2) / 5;
+            leaf.position.y = -1.5 + i * 1.2;
+            herbMesh.add(leaf);
+        }
+
+        // Golden Glowing Hotspot - Repositioned to the top of the plant mesh for absolute visibility
+        const hotspotGeom = new THREE.SphereGeometry(0.45, 24, 24);
+        const hotspotMat = new THREE.MeshStandardMaterial({
+            color: 0xffd700,
+            emissive: 0x9a7d0a,
+            roughness: 0.1,
+            metalness: 0.9
+        });
+        const hotspot = new THREE.Mesh(hotspotGeom, hotspotMat);
+        hotspot.name = "HOTSPOT";
+        hotspot.position.set(0, 3.2, 0); // Placed at the top end of the stem cylinder
+        herbMesh.add(hotspot);
+
+        // Add additional point light targeting the hotspot for high glow
+        const glowLight = new THREE.PointLight(0xffd700, 1.5, 5);
+        glowLight.position.set(0, 3.2, 0);
+        herbMesh.add(glowLight);
+
+        scene.add(herbMesh);
+
+        // Desktop Mouse Click Drag listeners
+        dom.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+            // บันทึกตำแหน่งกดลงเพื่อแยกแยะการลากหมุนกับการคลิกเดามั่ว
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        dom.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaMove = {
+                x: e.clientX - previousMousePosition.x,
+                y: e.clientY - previousMousePosition.y
+            };
+            
+            herbMesh.rotation.y += deltaMove.x * 0.01;
+            herbMesh.rotation.x += deltaMove.y * 0.01;
+            
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        // Mobile Touch Drag listeners
+        dom.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                mouseX = e.touches[0].clientX;
+                mouseY = e.touches[0].clientY;
+            }
+        });
+
+        dom.addEventListener('touchmove', (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            const deltaMove = {
+                x: e.touches[0].clientX - previousMousePosition.x,
+                y: e.touches[0].clientY - previousMousePosition.y
+            };
+
+            herbMesh.rotation.y += deltaMove.x * 0.01;
+            herbMesh.rotation.x += deltaMove.y * 0.01;
+
+            previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        });
+
+        dom.addEventListener('touchend', () => { isDragging = false; });
+
+        // Raycasting supporting mouse clicks
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function checkHotspot(clientX, clientY, isRealClick) {
+            if (!isRealClick) return; // หากเป็นการลากหมุนโมเดลธรรมดา ไม่นับว่าเป็นการกดจิ้มเดาคำตอบ
+
+            const rect = dom.getBoundingClientRect();
+            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(herbMesh.children, true);
+            
+            const hitHotspot = intersects.find(intersect => intersect.object.name === "HOTSPOT");
+            if (hitHotspot) {
+                hotspotFound = true;
+                unlockBase(3); // Directly and automatically unlock Base 3 key!
+                
+                const revealBox = document.getElementById('hotspot-reveal-box');
+                const textEl = document.getElementById('hotspot-text');
+                if (revealBox) revealBox.classList.remove('hidden');
+                if (textEl) textEl.innerText = herb.hotspot;
+                
+                updateMissionTexts();
+                showNotification("พบลายแทงลับ!", `คุณค้นพบสารสกัดพฤกษเคมีเร้นลับที่ยอดสมุนไพรและได้รับกุญแจดอกที่ 3 แล้ว!`, "success");
+            } else {
+                // คลิกสุ่มเดาแต่ไม่เจอจุดวิจัยสีทอง: ทำการหักคะแนนด่าน 3 (หักครั้งละ 1 คะแนน ต่ำสุดเหลือ 2 คะแนน)
+                if (!keysCollected.has(3)) {
+                    triggerErrorSound();
+                    baseScores[3] = Math.max(2, baseScores[3] - 1);
+                    updateScoresUI();
+                    showNotification("วิจัยคลาดเคลื่อน!", `ไม่พบจุดสะสมในพิกัดนี้! หักคะแนนความรอบคอบ เหลือ ${baseScores[3]} คะแนน`, "error");
+                }
+            }
+        }
+
+        dom.addEventListener('click', (e) => {
+            // เช็คว่าเป็นการคลิกแท้ๆ ไม่ใช่การลากเมาส์
+            const distance = Math.hypot(e.clientX - mouseX, e.clientY - mouseY);
+            checkHotspot(e.clientX, e.clientY, distance < 6);
+        });
+
+        dom.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length === 1) {
+                const distance = Math.hypot(e.changedTouches[0].clientX - mouseX, e.changedTouches[0].clientY - mouseY);
+                checkHotspot(e.changedTouches[0].clientX, e.changedTouches[0].clientY, distance < 10);
+            }
+        });
+
+        // Mousewheel zoom scaling
+        dom.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            camera.position.z += e.deltaY * 0.01;
+            camera.position.z = Math.max(5, Math.min(25, camera.position.z));
+        }, { passive: false });
+
+        animate();
+    }
+
+    function animate() {
+        if (!scene) return;
+        requestAnimationFrame(animate);
+        
+        // Rotate meshes gently if not dragged
+        if (!isDragging && herbMesh) {
+            herbMesh.rotation.y += 0.005;
+        }
+
+        // Pulse golden hotspot scale coordinates
+        if (herbMesh) {
+            const hotspot = herbMesh.getObjectByName("HOTSPOT");
+            if (hotspot) {
+                const time = Date.now() * 0.003;
+                const scale = 1 + Math.sin(time) * 0.15;
+                hotspot.scale.set(scale, scale, scale);
+            }
+        }
+        
+        renderer.render(scene, camera);
+    }
+
+    function initDefaultChart() {
+        const ctx = document.getElementById('scoreChart').getContext('2d');
+        scoreChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['ด่านภารกิจ (50)', 'ไขรหัสลับ (20)', 'การนำเสนอ (20)', 'ทีมเวิร์ก STAD (20)'],
+                datasets: [{
+                    label: 'คะแนนการสำรวจ',
+                    data: [0, 0, 0, 0],
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                    borderColor: '#10b981',
+                    pointBackgroundColor: '#047857',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#10b981'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { display: true, color: 'rgba(148, 163, 184, 0.2)' },
+                        grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                        pointLabels: {
+                            font: { family: 'Prompt', size: 10, weight: 'bold' },
+                            color: '#1e293b'
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 50
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        
+        selectLeaderboardGroup(0);
+    }
+
+    function renderLeaderboard() {
+        groupsLeaderboard.sort((a, b) => b.total - a.total);
+        
+        const body = document.getElementById('leaderboard-body');
+        body.innerHTML = groupsLeaderboard.map((g, idx) => `
+            <tr onclick="selectLeaderboardGroup(${idx})" class="hover:bg-emerald-50/50 cursor-pointer transition-all duration-200">
+                <td class="p-3 text-center font-bold">
+                    ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
+                </td>
+                <td class="p-3 font-extrabold text-slate-800">${g.name}</td>
+                <td class="p-3 text-center">${g.bases}/50</td>
+                <td class="p-3 text-center">${g.vault}/20</td>
+                <td class="p-3 text-center">${g.present}/20</td>
+                <td class="p-3 text-center">${g.teamwork}/20</td>
+                <td class="p-3 text-center font-black text-emerald-800 text-sm bg-emerald-50/40">${g.total}</td>
+            </tr>
+        `).join('');
+    }
+
+    function selectLeaderboardGroup(idx) {
+        const group = groupsLeaderboard[idx];
+        if (!group) return;
+
+        document.getElementById('chart-group-name').innerText = group.name;
+        
+        scoreChart.data.datasets[0].data = [
+            group.bases,
+            group.vault,
+            group.present,
+            group.teamwork
+        ];
+        scoreChart.data.datasets[0].label = group.name;
+        scoreChart.update();
+    }
+
+    function openGroupModal() {
+        document.getElementById('edit-group-id').value = "";
+        
+        // พิเศษ: หากมีการเลือกพืชสมุนไพรปัจจุบันในกลุ่มทำภารกิจ ระบบจะออโต้ฟิลเติมคะแนนฐานจริงที่ทำได้ให้คุณครูทันที!
+        if (currentHerb) {
+            document.getElementById('score-group-name').value = `กลุ่ม${currentHerb.name}`;
+            document.getElementById('score-bases').value = getEarnedBasesTotal();
+            document.getElementById('score-vault').value = keysCollected.size === 5 ? 20 : 0;
+        }
+
+        document.getElementById('group-modal').classList.remove('hidden');
+    }
+
+    function closeGroupModal() {
+        document.getElementById('group-modal').classList.add('hidden');
+    }
+
+    function saveGroupScore(e) {
+        e.preventDefault();
+        
+        const groupName = document.getElementById('score-group-name').value;
+        const bases = parseInt(document.getElementById('score-bases').value) || 0;
+        const vault = parseInt(document.getElementById('score-vault').value) || 0;
+        const present = parseInt(document.getElementById('score-present').value) || 0;
+        const teamwork = parseInt(document.getElementById('score-teamwork').value) || 0;
+        const total = bases + vault + present + teamwork;
+
+        const existingIdx = groupsLeaderboard.findIndex(g => g.name === groupName);
+        if (existingIdx !== -1) {
+            groupsLeaderboard[existingIdx] = { id: existingIdx + 1, name: groupName, bases, vault, present, teamwork, total };
+        } else {
+            groupsLeaderboard.push({
+                id: groupsLeaderboard.length + 1,
+                name: groupName,
+                bases,
+                vault,
+                present,
+                teamwork,
+                total
+            });
+        }
+
+        renderLeaderboard();
+        
+        const newIdx = groupsLeaderboard.findIndex(g => g.name === groupName);
+        selectLeaderboardGroup(newIdx);
+        
+        closeGroupModal();
+        triggerSuccessSound();
+        document.getElementById('group-score-form').reset();
+        showNotification("บันทึกคะแนนเรียบร้อย", `อัปเดตสถิติทีมงานของ "${groupName}" เข้าระบบคลาวด์ STAD แล้ว!`, "success");
+    }
+
+    // Keep window responsive on viewport modifications
+    window.addEventListener('resize', () => {
+        if (renderer && camera && currentHerb) {
+            const target = document.getElementById('three-canvas-target');
+            camera.aspect = target.clientWidth / 250;
+            camera.updateProjectionMatrix();
+            renderer.setSize(target.clientWidth, 250);
+        }
+    });
+
+    window.onload = function() {
+        init();
+    };
+</script>
+</body>
+</html>
